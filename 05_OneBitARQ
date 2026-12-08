@@ -97,3 +97,14 @@ public class OneBitARQ_Client {
         sc.close();
     }
 }
+
+
+/*
+### How to run
+Terminal 1:
+cd path of the file
+javac FileName.java
+java FileName
+
+Terminal 2 same
+*/

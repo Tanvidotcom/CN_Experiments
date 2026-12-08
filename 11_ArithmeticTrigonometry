@@ -1,0 +1,236 @@
+//ARITHMETIC SERVER
+import java.io.*;
+import java.net.*;
+
+public class Experiment11_Arithmetic_Server {
+    public static void main(String[] args) throws Exception {
+
+        int port = 3334; 
+        ServerSocket serverSocket = new ServerSocket(port);
+        System.out.println("Arithmetic Calculator Server started...");
+        System.out.println("Waiting for client on port " + port);
+
+        Socket socket = serverSocket.accept();  //server waits until client
+
+        System.out.println("Client connected!");
+        DataInputStream dis =
+                new DataInputStream(socket.getInputStream());
+        DataOutputStream dos =
+                new DataOutputStream(socket.getOutputStream());
+
+        double num1 = dis.readDouble(); 
+        String operator = dis.readUTF();
+        // Receive second number
+        double num2 = dis.readDouble();
+
+        double result = 0;
+        boolean valid = true;
+
+        switch (operator) {
+            case "+":
+                result = num1 + num2;
+                break;
+            case "-":
+                result = num1 - num2;
+                break;
+            case "*":
+                result = num1 * num2;
+                break;
+            case "/":
+                if (num2 == 0) {
+                    dos.writeUTF("Error: Division by zero");
+                    valid = false;
+                } else {
+                    result = num1 / num2;
+                }
+                break;
+            case "%":
+                if (num2 == 0) {
+                    dos.writeUTF("Error: Modulo by zero");
+                    valid = false;
+                } else {
+                    result = num1 % num2;
+                }
+                break;
+            default:
+                dos.writeUTF("Invalid operator");
+                valid = false;
+        }
+        if (valid) {
+            dos.writeUTF(String.valueOf(result)); //writes string to socket
+        }
+
+        dos.flush();
+        System.out.println("Calculation completed.");
+        System.out.println(num1 + " " + operator + " " + num2
+                + " = " + (valid ? result : "Error"));
+        dis.close();
+        dos.close();
+        socket.close();
+        serverSocket.close();
+    }
+}
+
+
+
+//ARITHMETIC CLIENT
+import java.io.*;
+import java.net.*;
+
+public class Experiment11_Arithmetic_Client {
+    public static void main(String[] args) throws Exception {
+        String serverIP = "127.0.0.1";
+        int port = 3334;
+        Socket socket = new Socket(serverIP, port);
+        System.out.println("Connected to Arithmetic Server!");
+
+        DataInputStream dis =
+                new DataInputStream(socket.getInputStream());
+        DataOutputStream dos =
+                new DataOutputStream(socket.getOutputStream());
+        BufferedReader br =
+                new BufferedReader(new InputStreamReader(System.in));
+        System.out.print("Enter first number: ");
+        double num1 = Double.parseDouble(br.readLine());
+        System.out.print("Enter operator (+, -, *, /, %): ");
+        String operator = br.readLine();
+        System.out.print("Enter second number: ");
+        double num2 = Double.parseDouble(br.readLine());
+
+        // Send data to server
+        dos.writeDouble(num1);
+        dos.writeUTF(operator);
+        dos.writeDouble(num2);
+
+        dos.flush();
+
+        // Receive result
+        String result = dis.readUTF();
+
+        System.out.println("Result: " + result);
+
+        dis.close();
+        dos.close();
+        socket.close();
+    }
+}
+
+
+
+//TRIGONOMETRY SERVER
+import java.io.*;
+import java.net.*;
+
+public class Experiment11_Trigonometry_Server {
+    public static void main(String[] args) throws Exception {
+
+        int port = 3335;
+        ServerSocket serverSocket = new ServerSocket(port);
+
+        System.out.println("Trigonometry Calculator Server started...");
+        System.out.println("Waiting for client on port " + port);
+
+        Socket socket = serverSocket.accept();
+
+        System.out.println("Client connected!");
+
+        DataInputStream dis =
+                new DataInputStream(socket.getInputStream());
+
+        DataOutputStream dos =
+                new DataOutputStream(socket.getOutputStream());
+
+        String operation = dis.readUTF();
+                      double angle = dis.readDouble();
+
+        System.out.println("Operation: " + operation);
+        System.out.println("Angle: " + angle + " degrees");
+
+       
+        double radians = Math.toRadians(angle);
+
+        double result;
+        switch (operation.toLowerCase()) {
+
+            case "sin":
+                result = Math.sin(radians);
+                break;
+
+            case "cos":
+                result = Math.cos(radians);
+                break;
+
+            case "tan":
+                result = Math.tan(radians);
+                break;
+
+            default:
+                dos.writeUTF("Invalid operation");
+                dos.flush();
+
+                dis.close();
+                dos.close();
+                socket.close();
+                serverSocket.close();
+                return;
+        }
+
+        
+        dos.writeUTF(String.valueOf(result));
+        dos.flush();
+
+        System.out.println("Result: " + result);
+        System.out.println("Calculation completed.");
+
+        dis.close();
+        dos.close();
+        socket.close();
+        serverSocket.close();
+    }
+}
+
+
+//TRIGONOMETRY CLIENT
+import java.io.*;
+import java.net.*;
+
+public class Experiment11_Trigonometry_Client {
+
+    public static void main(String[] args) throws Exception {
+
+        String serverIP = "127.0.0.1";
+        int port = 3335;
+
+        Socket socket = new Socket(serverIP, port);
+
+        System.out.println("Connected to Trigonometry Server!");
+
+        DataInputStream dis =
+                new DataInputStream(socket.getInputStream());
+
+        DataOutputStream dos =
+                new DataOutputStream(socket.getOutputStream());
+
+        BufferedReader br =
+                new BufferedReader(new InputStreamReader(System.in));
+
+        System.out.print("Enter operation (sin/cos/tan): ");
+        String operation = br.readLine();
+
+        System.out.print("Enter angle in degrees: ");
+        double angle = Double.parseDouble(br.readLine());
+
+
+        dos.writeUTF(operation);
+        dos.writeDouble(angle);
+
+        dos.flush();
+        String result = dis.readUTF();
+
+        System.out.println("Result: " + result);
+
+        dis.close();
+        dos.close();
+        socket.close();
+    }
+}

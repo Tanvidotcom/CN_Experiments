@@ -1,0 +1,147 @@
+//HELLO SERVER:
+import java.net.*;
+import java.io.*;
+public class Experiment10_hello_Server {
+    public static void main(String args[])throws Exception{
+        ServerSocket ss=new ServerSocket(3333); //create a socket
+        Socket s=ss.accept(); //accept client connection
+        DataInputStream din=new DataInputStream(s.getInputStream());
+        DataOutputStream dout=new DataOutputStream(s.getOutputStream());
+        BufferedReader br=new BufferedReader(new InputStreamReader(System.in)); //allows to type messages with keyboard
+
+        String str="",str2="";
+        while(!str.equals("stop")){
+            str=din.readUTF(); //read messages sent by client, read string in modified utf-8 format
+            System.out.println("client says: "+str); //display client message
+            str2=br.readLine(); //read message typed by server
+            dout.writeUTF(str2);
+            dout.flush();
+        }
+        din.close();
+        s.close();
+        ss.close();
+    }}
+	
+
+
+
+//HELLO CLIENT
+import java.net.*;
+import java.io.*;
+
+public class Experiment10_hello_Client {
+    public static void main(String args[])throws Exception{
+        Socket s=new Socket("127.0.0.1",3333); //ip of server and connect to server
+        DataInputStream din=new DataInputStream(s.getInputStream());
+        DataOutputStream dout=new DataOutputStream(s.getOutputStream());
+        BufferedReader br=new BufferedReader(new InputStreamReader(System.in));
+
+        String str="",str2="";
+        while(!str.equals("stop")){
+            str=br.readLine();
+            dout.writeUTF(str);
+            dout.flush();
+            str2=din.readUTF();
+            System.out.println("Server says: "+str2);
+        }
+        dout.close();
+        s.close();
+    }}
+
+
+
+
+//FILE SERVER
+import java.io.*;
+import java.net.*;
+
+public class Experiment10_File_Server {
+    public static void main(String[] args) throws Exception {
+        int port = 3333; 
+        ServerSocket serverSocket = new ServerSocket(port);
+        System.out.println("File Transfer Server started...");
+        System.out.println("Waiting for client on port " + port);
+
+        Socket socket = serverSocket.accept();  //waits for client to connect to server
+
+        System.out.println("Client connected!");
+        DataInputStream dis = new DataInputStream(socket.getInputStream());
+        DataOutputStream dos = new DataOutputStream(socket.getOutputStream());
+        String fileName = dis.readUTF(); //first reads 2-byte length prefix, then that many bytes.
+        System.out.println("Receiving file: " + fileName);
+       
+        FileOutputStream fos = new FileOutputStream("received_" + fileName);
+        byte[] buffer = new byte[4096]; //create a byte array of 4096 bytes
+        long fileSize = dis.readLong();  //receive file size
+        long totalReceived = 0; //var keeps track of how many bytes have been received
+        while (totalReceived < fileSize) {
+            int bytesToRead = (int) Math.min(buffer.length,
+                            fileSize - totalReceived); //read only till the length of the file, not more than that
+            int bytesRead = dis.read(buffer, 0, bytesToRead); 
+            if (bytesRead == -1) //whether connection has ended
+                break;
+            fos.write(buffer, 0, bytesRead);  //write received data into file
+            totalReceived += bytesRead;
+        }
+
+        fos.close();
+        System.out.println("File received successfully!");
+        System.out.println("File saved as: received_" + fileName);
+        dos.writeUTF("File received successfully");
+        dos.flush();
+        dis.close();
+        dos.close();
+        socket.close();
+        serverSocket.close();
+    }
+}
+
+
+//FILE CLIENT
+import java.io.*;
+import java.net.*;
+
+
+public class Experiment10_File_Client {
+    public static void main(String[] args) throws Exception {
+        String serverIP = "127.0.0.1";
+        int port = 3333;
+        Socket socket = new Socket(serverIP, port); 
+        System.out.println("Connected to server!");
+
+        DataInputStream dis =
+                new DataInputStream(socket.getInputStream()); 
+        DataOutputStream dos =
+                new DataOutputStream(socket.getOutputStream());
+        BufferedReader br =
+                new BufferedReader(new InputStreamReader(System.in));
+        System.out.print("Enter file name: ");
+        String fileName = br.readLine();
+        File file = new File(fileName);
+        if (!file.exists()) {
+            System.out.println("File does not exist.");
+            socket.close();
+            return;
+        }
+
+        dos.writeUTF(file.getName());
+        dos.writeLong(file.length());
+        FileInputStream fis =
+                new FileInputStream(file); 
+        byte[] buffer = new byte[4096]; 
+        int bytesRead; 
+        System.out.println("Sending file...");
+        while ((bytesRead = fis.read(buffer)) != -1) {
+            dos.write(buffer, 0, bytesRead); 
+        }
+
+        dos.flush();
+        fis.close();
+        System.out.println("File sent successfully!");
+        String response = dis.readUTF();
+        System.out.println("Server: " + response);
+        dis.close();
+        dos.close();
+        socket.close();
+    }
+}

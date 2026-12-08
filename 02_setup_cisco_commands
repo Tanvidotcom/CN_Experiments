@@ -1,0 +1,195 @@
+# Experiment: Small Computer Network Setup and Networking Commands
+
+## Aim
+To set up a small computer network using Cisco Packet Tracer, assign IP addresses to computers, test connectivity using the Ping utility, observe packet transmission in Simulation mode, and perform basic networking commands on a Windows computer.
+
+---
+
+# Part A: Network Setup Using Cisco Packet Tracer
+
+## 1. Devices Required
+
+- 1 Switch (2960)
+- 6 PCs (PC0 to PC5)
+- Copper Straight-Through cables
+
+## 2. Network Topology
+
+Connect all six PCs to a single switch using Copper Straight-Through cables.
+
+| Device | Switch Port |
+|---|---|
+| PC0 | Fa0/1 |
+| PC1 | Fa0/2 |
+| PC2 | Fa0/3 |
+| PC3 | Fa0/4 |
+| PC4 | Fa0/5 |
+| PC5 | Fa0/6 |
+
+## 3. IP Address Configuration
+
+Assign unique IP addresses to all six PCs.
+
+Open each PC and navigate to:
+
+**Desktop → IP Configuration → Static**
+
+Configure the following addresses:
+
+| PC | IP Address | Subnet Mask |
+|---|---|---|
+| PC0 | 192.168.1.1 | 255.255.255.0 |
+| PC1 | 192.168.1.2 | 255.255.255.0 |
+| PC2 | 192.168.1.3 | 255.255.255.0 |
+| PC3 | 192.168.1.4 | 255.255.255.0 |
+| PC4 | 192.168.1.5 | 255.255.255.0 |
+| PC5 | 192.168.1.6 | 255.255.255.0 |
+
+Leave the Default Gateway blank.
+
+## 4. Test Connectivity Using Ping
+
+1. Click PC0.
+2. Navigate to **Desktop → Command Prompt**.
+3. Execute the following command:
+
+```bash
+ping 192.168.1.5
+```
+
+4. Press Enter.
+5. Check whether successful replies are received from PC4.
+
+## 5. Observe Packet Transmission in Simulation Mode
+
+1. In the bottom-right corner of Cisco Packet Tracer, click **Simulation** (next to Realtime).
+2. The Simulation Panel will open.
+3. Click the **Add Simple PDU** icon (closed envelope) in the toolbar.
+4. Click PC0 to select it as the source.
+5. Click PC2 to select it as the destination.
+6. An envelope will appear on PC0, and an entry will appear in the PDU list.
+7. In the Simulation Panel, under **Play Controls**, click **Play**.
+8. Observe the packet transmission from the source PC to the destination PC.
+
+## 6. View the Switch MAC Address Table
+
+1. Click the Switch.
+2. Open the **CLI** tab.
+3. Enter the following commands:
+
+```bash
+enable
+show mac-address-table
+```
+
+4. Observe the MAC addresses learned by the switch and their corresponding ports.
+
+---
+
+# Part B: Networking Commands on a Windows Computer
+
+Open Command Prompt on the Windows lab computer:
+
+1. Press `Windows + R`.
+2. Type `cmd`.
+3. Press Enter.
+4. Execute the following networking commands.
+
+## 1. ping
+**Purpose:** Tests connectivity between two devices or between a computer and a server.
+
+```bash
+ping google.com
+```
+
+## 2. pathping
+**Purpose:** Traces the route to a destination and provides information about packet loss at different network hops.
+
+```bash
+pathping google.com
+```
+
+## 3. ipconfig
+**Purpose:** Displays the IP address, subnet mask, and default gateway of the computer.
+
+```bash
+ipconfig
+```
+
+To display detailed network configuration:
+
+```bash
+ipconfig /all
+```
+
+## 4. arp
+**Purpose:** Displays the mapping between IP addresses and MAC addresses.
+
+```bash
+arp -a
+```
+
+## 5. netstat
+**Purpose:** Displays active network connections and listening ports.
+
+```bash
+netstat -an
+```
+
+## 6. nbtstat
+
+**Purpose:** Displays NetBIOS information and statistics.
+```bash
+nbtstat -n
+```
+
+To display the NetBIOS name cache:
+
+```bash
+nbtstat -c
+```
+
+## 7. nslookup
+**Purpose:** Queries the DNS server to find the IP address associated with a domain name.
+
+```bash
+nslookup google.com
+```
+
+## 8. route
+**Purpose:** Displays the computer's IP routing table.
+
+```bash
+route print
+```
+
+## 9. tracert
+**Purpose:** Displays the path taken by packets to reach a destination, showing intermediate network devices (hops).
+
+```bash
+tracert google.com
+```
+
+## 10. nmap
+**Purpose:** Discovers devices and scans ports on a network.
+
+To scan the local computer:
+
+```bash
+nmap 127.0.0.1
+```
+
+To discover active hosts on an authorised local network:
+
+```bash
+nmap -sn 192.168.1.0/24
+```
+
+*Note: Nmap must be installed before running these commands. Only scan systems and networks for which you have permission.*
+
+
+# Result
+
+A small LAN was successfully created using a Switch and six PCs in Cisco Packet Tracer. Unique IP addresses were assigned, connectivity was tested using Ping, packet transmission was observed in Simulation mode, and the switch MAC address table was displayed.
+
+The networking commands were executed on a Windows computer to understand basic network configuration, connectivity testing, DNS lookup, routing, and network monitoring.

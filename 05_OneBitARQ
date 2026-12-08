@@ -1,0 +1,99 @@
+//server
+import java.net.*;
+import java.io.*;
+
+public class OneBitARQ_Server {
+    public static void main(String args[]) throws Exception {
+
+        ServerSocket ss = new ServerSocket(3333);
+        Socket s = ss.accept();
+        DataInputStream din = new DataInputStream(s.getInputStream());
+        DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+        int expectedSeq = 0;
+        System.out.println("Receiver is ready...");
+
+        while (true) {
+            String msg = din.readUTF();
+            if (msg.equals("stop")) {
+                break;
+            }
+            String parts[] = msg.split(":", 2);
+            int seq = Integer.parseInt(parts[0]);
+            String data = parts[1];
+            System.out.println("Received Frame: " + data);
+            System.out.println("Sequence Number: " + seq);
+            if (seq == expectedSeq) {
+                System.out.println("Frame accepted");
+                expectedSeq = 1 - expectedSeq;
+            } else {
+                System.out.println("Duplicate frame received");
+            }
+            String ack = "ACK:" + (1 - expectedSeq);
+            dout.writeUTF(ack);
+            dout.flush();
+            System.out.println("Sent " + ack);
+            System.out.println("--------------------");
+        }
+        din.close();
+        dout.close();
+        s.close();
+        ss.close();
+    }
+}
+
+
+//client
+
+import java.net.*;
+import java.io.*;
+import java.util.Scanner;
+
+public class OneBitARQ_Client {
+    public static void main(String args[]) throws Exception {
+
+        Socket s = new Socket("127.0.0.1", 3333);
+
+        DataInputStream din = new DataInputStream(s.getInputStream());
+        DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+
+        Scanner sc = new Scanner(System.in);
+
+        int seq = 0;
+
+        System.out.print("Enter number of frames: ");
+        int n = sc.nextInt();
+        sc.nextLine();
+
+        for (int i = 0; i < n; i++) {
+
+            System.out.print("Enter frame " + i + ": ");
+            String data = sc.nextLine();
+
+            String msg = seq + ":" + data;
+
+            dout.writeUTF(msg);
+            dout.flush();
+
+            System.out.println("Sent Frame: " + data);
+            System.out.println("Sequence Number: " + seq);
+
+            String ack = din.readUTF();
+
+            System.out.println("Received " + ack);
+
+            seq = 1 - seq;
+
+            System.out.println("--------------------");
+        }
+
+        dout.writeUTF("stop");
+        dout.flush();
+
+        System.out.println("All frames transmitted successfully.");
+
+        din.close();
+        dout.close();
+        s.close();
+        sc.close();
+    }
+}

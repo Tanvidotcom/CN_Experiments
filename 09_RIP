@@ -1,0 +1,167 @@
+3 routers, 3 PCs
+From	Interface	        To	     Interface
+R1	GigabitEthernet0/0	R2	GigabitEthernet0/0
+R2	GigabitEthernet0/1	R3	GigabitEthernet0/0
+R1	GigabitEthernet0/1	PC1	FastEthernet0
+R2	GigabitEthernet0/2	PC2	FastEthernet0
+R3	GigabitEthernet0/1	PC3	FastEthernet0
+
+PC	IP address	  Subnet mask	  Default gateway
+PC1	192.168.1.10	255.255.255.0	192.168.1.1
+PC2	192.168.2.10	255.255.255.0	192.168.2.1
+PC3	192.168.3.10	255.255.255.0	192.168.3.1
+
+R1 CLI:
+enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ip address 10.0.12.1 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+end
+
+
+R2 CLI
+enable
+configure terminal
+hostname R2
+interface gigabitEthernet 0/0
+ip address 10.0.12.2 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 10.0.23.1 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/2
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+end
+
+
+R3 CLI
+enable
+configure terminal
+hostname R3
+interface gigabitEthernet 0/0
+ip address 10.0.23.2 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+end
+
+
+VERIFY: show ip interface brief
+PC1-> DESKTOP->CMD: ping 192.168.1.1
+                    ping 192.168.3.10
+
+AGAIN R1 CLI:
+enable
+configure terminal
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.1.0
+exit
+end
+
+
+R2 CLI
+enable
+configure terminal
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.2.0
+exit
+end
+
+R3 CLI
+enable
+configure terminal
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.3.0
+exit
+end
+
+VERIFY RIP CONFIG:
+show ip protocols
+
+Output should look like:
+Routing Protocol is "rip"
+Sending updates every 30 seconds, next due in 12 seconds
+Invalid after 180 seconds, hold down 180, flushed after 240
+Outgoing update filter list for all interfaces is not set
+Incoming update filter list for all interfaces is not set
+Redistributing: rip
+Default version control: send version 2, receive 2
+  Interface             Send  Recv  Triggered RIP  Key-chain
+  GigabitEthernet0/0    2     2
+  GigabitEthernet0/1    2     2
+Automatic network summarization is not in effect
+Maximum path: 4
+Routing for Networks:
+        10.0.0.0
+        192.168.1.0
+Passive Interface(s):
+Routing Information Sources:
+        Gateway         Distance      Last Update
+        10.0.12.2            120      00:00:08
+Distance: (default is 120)
+
+
+VERIFY ROUTING TABLE:
+show ip route
+
+OUTPUT SHOULD BE:
+Gateway of last resort is not set
+
+     10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks
+C       10.0.12.0/30 is directly connected, GigabitEthernet0/0
+L       10.0.12.1/32 is directly connected, GigabitEthernet0/0
+R       10.0.23.0/30 [120/1] via 10.0.12.2, 00:00:21, GigabitEthernet0/0
+     192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+C       192.168.1.0/24 is directly connected, GigabitEthernet0/1
+L       192.168.1.1/32 is directly connected, GigabitEthernet0/1
+R    192.168.2.0/24 [120/1] via 10.0.12.2, 00:00:21, GigabitEthernet0/0
+R    192.168.3.0/24 [120/2] via 10.0.12.2, 00:00:21, GigabitEthernet0/0
+C = directly connected, L = the router's own IP, R = learned by RIP.
+[120/2] to PC3's LAN: 120 is RIP's administrative distance, 2 is the hop count (R2, then R3).
+00:00:21 is "last update 21 s ago". It resets about every 30 s.
+show ip route rip shows only the R lines.
+
+
+TEST:
+PC1: ping 192.168.2.10
+      ping 192.168.3.10  Replies, TTL=125
+PC2: ping 192.168.1.10
+      ping 192.168.3.10
+PC3: ping 192.168.1.10
+    ping 192.168.2.10
+
+
+THEORY:
+We use exactly the same network and addresses as Experiment 8 (OSPF), so you only learn one topology. Three routers in a line: R1 — R2 — R3, each with a PC. Only the routing protocol changes.
+
+RIP works like gossip between neighbors. Every 30 seconds each router turns to the routers next to it and reads out its whole routing table: "I can reach 192.168.3.0 in 0 hops, 10.0.23.0 in 0 hops...". The neighbor hears this, adds 1 hop (because it has to go through the speaker), and writes it down if it's better than what it had.
+
+Follow the news about PC3's LAN (192.168.3.0):
+
+R3 tells R2: "192.168.3.0, I'm on it." R2 writes 1 hop via R3.
+Next round, R2 tells R1: "192.168.3.0, 1 hop." R1 adds one and writes 2 hops via R2.
+That's why R1 shows [120/2] for 192.168.3.0, and why RIP takes up to a minute here: the news moves one router per round. Nobody sees the whole map. Each router only knows the distance (hops) and the direction (which neighbor). That's distance vector.
+

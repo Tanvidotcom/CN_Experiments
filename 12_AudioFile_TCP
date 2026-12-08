@@ -1,0 +1,70 @@
+//server:
+
+import java.net.*;
+import java.io.*;
+
+public class AudioFile_Server {
+    public static void main(String args[]) throws Exception {
+        ServerSocket ss = new ServerSocket(5000);
+        System.out.println("Server waiting for client...");
+        Socket s = ss.accept();
+        System.out.println("Client connected!");
+        DataInputStream dis =
+                new DataInputStream(s.getInputStream());
+        String fileName = dis.readUTF();
+        long fileSize = dis.readLong();
+        FileOutputStream fos =
+                new FileOutputStream("received_" + fileName);
+        byte buffer[] = new byte[4096];
+        long remaining = fileSize;
+        while (remaining > 0) {
+            int bytesRead = dis.read(buffer, 0,
+                    (int)Math.min(buffer.length, remaining));
+            if (bytesRead == -1)
+                break;
+            fos.write(buffer, 0, bytesRead);
+            remaining = remaining - bytesRead;
+        }
+        fos.close();
+        System.out.println("File received successfully!");
+        System.out.println("Saved as: received_" + fileName);
+        dis.close();
+        s.close();
+        ss.close();
+    }
+}
+
+
+
+
+//cleint
+
+import java.net.*;
+import java.io.*;
+
+public class AudioFile_Client {
+    public static void main(String args[]) throws Exception {
+        Socket s = new Socket("localhost", 5000);
+        System.out.println("Connected to server!");
+        // Change this path to your audio/video file
+        File file = new File("song.mp3");
+        FileInputStream fis = new FileInputStream(file);
+        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+
+        dos.writeUTF(file.getName());
+        dos.writeLong(file.length());
+
+        byte buffer[] = new byte[4096];
+        int bytesRead;
+        while ((bytesRead = fis.read(buffer)) != -1) {
+            dos.write(buffer, 0, bytesRead);
+        }
+        dos.flush();
+        System.out.println("File sent successfully!");
+        fis.close();
+        dos.close();
+        s.close();
+    }
+}
+
+//client

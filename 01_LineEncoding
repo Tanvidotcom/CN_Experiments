@@ -1,0 +1,320 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+void draw3Level(int level[], string bits, int n);
+void unipolarNRZ(string bits);
+void polarNRZL(string bits);
+void polarNRZI(string bits);
+void ami(string bits);
+void pseudoternary(string bits);
+void polarRZ(string bits);
+void manchester(string bits);
+void differentialManchester(string bits);
+
+void draw3Level(int level[], string bits, int n){
+    string top = "";
+    string mid = "";
+    string bottom = "";
+
+    // First Bit
+    if(level[0] == 1){
+        top += "------";
+        mid += "      ";
+        bottom += "      ";
+    }else if(level[0] == 0){
+        top += "      ";
+        mid += "------";
+        bottom += "      ";
+    }else{
+        top += "      ";
+        mid += "      ";
+        bottom += "------";
+    }
+
+    // Remaining Bits
+    for(int i=1;i<n;i++){
+        if(level[i]!=level[i-1]){
+            
+            if((level[i-1]==1 && level[i]==0) || (level[i-1]==0 && level[i]==1)){
+                top+="|";
+                mid+="|";
+                bottom+=" ";
+            }
+            else if((level[i-1]==0 && level[i]==-1) || (level[i-1]==-1 && level[i]==0)){
+                top+=" ";
+                mid+="|";
+                bottom+="|";
+            }
+            else{
+                top+="|";
+                mid+="|";
+                bottom+="|";
+            }
+        }
+        else{
+            top+=" ";
+            mid+=" ";
+            bottom+=" ";
+        }
+
+        if(level[i]==1){
+            top+="------";
+            mid+="      ";
+            bottom+="      ";
+        }
+        else if(level[i]==0){
+            top+="      ";
+            mid+="------";
+            bottom+="      ";
+        }
+        else{
+            top+="      ";
+            mid+="      ";
+            bottom+="------";
+        }
+    }
+    cout<<"\n";
+    cout<<"+V  "<<top<<endl;
+    cout<<"    "<<endl;
+    cout<<"0V  "<<mid<<endl;
+    cout<<"    "<<endl;
+    cout<<"-V  "<<bottom<<endl;
+
+    // Reference Line
+    cout<<"\n    ";
+    for(int i=0;i<n;i++)
+        cout<<"|-----";
+    cout<<"|"<<endl;
+    cout<<"     ";
+    for(int i=0;i<n;i++)
+        cout<<"  "<<bits[i]<<"   ";
+    cout<<endl;
+}
+void drawHalfBitWave(int level[], string bits, int size){
+    string top="", mid="", bottom="";
+    if(level[0]==1){
+        top+="---";
+        mid+="   ";
+        bottom+="   ";
+    }else if(level[0]==0){
+        top+="   ";
+        mid+="---";
+        bottom+="   ";
+    }else{
+        top+="   ";
+        mid+="   ";
+        bottom+="---";
+    }
+    for(int i=1;i<size; i++){
+        if(level[i]!=level[i-1]){
+            if((level[i-1]==1 && level[i]==0) || (level[i-1]==0 && level[i]==1)){
+                top+="|";
+                mid+="|";
+                bottom+=" ";
+            }else if((level[i-1]==0 && level[i]==-1) || (level[i-1]==-1 && level[i]==0)){
+                top+=" ";
+                mid+="|";
+                bottom+="|";
+            }else{
+                top+="|";
+                mid+="|";
+                bottom+="|";
+            }
+        }
+        else{
+            top+=" ";
+            mid+=" ";
+            bottom+=" ";
+        }if(level[i]==1){
+            top+="---";
+            mid+="   ";
+            bottom+="   ";
+        }else if(level[i]==0){
+            top+="   ";
+            mid+="---";
+            bottom+="   ";
+        }else{
+            top+="   ";
+            mid+="   ";
+            bottom+="---";
+        }
+    }
+    cout<<"\n";
+    cout<<"+V "<<top<<endl;
+    cout<<"0V "<<mid<<endl;
+    cout<<"-V "<<bottom<<endl;
+    cout<<"\n   ";
+
+    for(int i=0;i<bits.length();i++)
+        cout<<"|------";
+    cout<<"|"<<endl;
+    cout<<"    ";
+    for(int i=0;i<bits.length();i++)
+        cout<<"  "<<bits[i]<<"    ";
+    cout<<endl;
+}
+
+void unipolarNRZ(string bits){
+    int level[100];
+    for(int i=0; i<bits.length(); i++){
+        if(bits[i]=='1')
+            level[i]=1;     
+        else
+            level[i]=0;     
+    }
+    cout<<"\nUNIPOLAR NRZ\n";
+    draw3Level(level,bits,bits.length());
+}
+
+void polarNRZL(string bits){
+    int level[100];
+    for(int i=0;i<bits.length();i++){
+        if(bits[i]=='1')
+            level[i]=1;      
+        else
+            level[i]=-1;     
+    }
+    cout<<"\nPOLAR NRZ-L\n";
+    draw3Level(level,bits,bits.length());
+}
+
+void polarNRZI(string bits){
+    int level[100];
+    int current=-1;          // Start at -V
+    for(int i=0;i<bits.length();i++){
+        if(bits[i]=='1')
+            current=-current;    
+        level[i]=current;
+    }
+    cout<<"\nPOLAR NRZ-I\n";
+    draw3Level(level,bits,bits.length());
+}
+void polarRZ(string bits){
+    int level[200];
+    int k=0;
+    for(int i=0;i<bits.length();i++){
+        if(bits[i]=='1'){
+            level[k++]=1;
+            level[k++]=0;
+        }else{
+            level[k++]=-1;
+            level[k++]=0;
+        }
+    }
+    cout<<"\nPOLAR RZ\n";
+    drawHalfBitWave(level,bits,k);
+}
+void manchester(string bits){
+    int level[200];
+    int k=0;
+
+    for(int i=0; i<bits.length(); i++){
+
+        if(bits[i]=='1'){
+            level[k++]=-1;  // LOW
+            level[k++]=1;   // HIGH
+        }
+        else{
+            level[k++]=1;   // HIGH
+            level[k++]=-1;  // LOW
+        }
+    }
+
+    cout<<"\nMANCHESTER\n";
+    drawHalfBitWave(level,bits,k);
+}
+void differentialManchester(string bits){
+    int level[200];
+    int k=0;
+    int current=1;
+    for(int i=0;i<bits.length();i++)
+    {
+        if(bits[i]=='0')
+            current=-current;
+        level[k++]=current;
+        // Mandatory middle transition
+        current=-current;
+        level[k++]=current;
+    }
+    cout<<"\nDIFFERENTIAL MANCHESTER\n";
+    drawHalfBitWave(level,bits,k);
+}
+
+void ami(string bits){
+    int level[100];
+    int sign=1;
+    for(int i=0;i<bits.length();i++){
+        if(bits[i]=='1'){
+            level[i]=sign;
+            sign=-sign;
+        }
+        else
+            level[i]=0;
+    }
+    cout<<"\nAMI\n";
+    draw3Level(level,bits,bits.length());
+}
+void pseudoternary(string bits){
+    int level[100];
+    int sign=1;
+    for(int i=0;i<bits.length();i++){
+        if(bits[i]=='0'){
+            level[i]=sign;
+            sign=-sign;
+        }else
+            level[i]=0;
+    }
+    cout<<"\nPSEUDOTERNARY\n";
+    draw3Level(level,bits,bits.length());
+}
+
+int main(){
+    string bits;
+    int choice;
+    cout<<"Enter Binary Data : ";
+    cin>>bits;
+    cout<<"\nChoose\n";
+    cout<<"1. Unipolar NRZ\n";
+    cout<<"2. Polar NRZ-L\n";
+    cout<<"3. Polar NRZ-I\n";
+    cout<<"4. AMI\n";
+    cout<<"5. Pseudoternary\n";
+    cout<<"6. Polar RZ\n";
+    cout<<"7. Manchester\n";
+    cout<<"8. Differential Manchester\n";
+
+    cout<<"\nEnter Choice : ";
+    cin>>choice;
+
+    switch(choice){
+        case 1:
+            unipolarNRZ(bits);
+            break;
+        case 2:
+            polarNRZL(bits);
+            break;
+        case 3:
+            polarNRZI(bits);
+            break;
+        case 4:
+            ami(bits);
+            break;
+        case 5:
+            pseudoternary(bits);
+            break;
+        case 6:
+            polarRZ(bits);
+            break;
+        case 7:
+            manchester(bits);
+            break;
+        case 8:
+            differentialManchester(bits);
+            break;
+        default:
+            cout<<"Invalid Choice";
+    }
+
+    return 0;
+}

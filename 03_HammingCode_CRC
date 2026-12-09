@@ -64,3 +64,79 @@ int main(){
     }
     return 0;
 }
+
+
+
+/*
+CRC:
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main(){
+    string data, generator;
+    cout<<"Enter 7/8-bit ASCII data: ";
+    cin>>data;
+
+    cout<<"Enter generator: ";
+    cin>>generator;
+
+    string temp = data;
+    for(int i=0; i<generator.length() - 1; i++){
+        temp += '0';
+    }
+    for(int i=0; i<=temp.length() - generator.length(); i++){
+        if (temp[i] == '1'){
+            for(int j=0; j<generator.length(); j++){
+                if(temp[i + j] == generator[j])
+                    temp[i + j] = '0';
+                else
+                    temp[i + j] = '1';
+            }
+        }
+    }
+
+    string crc = temp.substr(data.length(), generator.length() - 1);
+    cout<<"CRC: "<<crc<<endl;
+
+    string transmitted = data+crc;
+    cout<<"Transmitted code: "<<transmitted<<endl;
+    int error;
+    cout<<"Enter error position (1-" << transmitted.length()
+        <<", 0 for no error): ";
+    cin>>error;
+    string received = transmitted;
+    if (error != 0)
+    {
+        if (received[error - 1] == '0')
+            received[error - 1] = '1';
+        else
+            received[error - 1] = '0';
+    }
+    cout<<"Received code: "<<received<<endl;
+    temp = received;
+    for (int i = 0; i <= temp.length() - generator.length(); i++){
+        if (temp[i] == '1'){
+            for (int j = 0; j < generator.length(); j++){
+                if (temp[i + j] == generator[j])
+                    temp[i + j] = '0';
+                else
+                    temp[i + j] = '1';
+            }
+        }
+    }
+    bool errorDetected = false;
+    for(int i = temp.length() - (generator.length() - 1); i < temp.length(); i++){
+        if (temp[i] == '1'){
+            errorDetected = true;
+            break;
+        }
+    }
+    if (errorDetected)
+        cout<<"Error detected."<<endl;
+    else
+        cout<<"No error detected."<<endl;
+    return 0;
+}
+
+*/

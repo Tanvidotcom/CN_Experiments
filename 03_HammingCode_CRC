@@ -1,142 +1,170 @@
-#include<iostream>
-#include<string>
-using namespace std;
+//server:
 
-int main(){
-    string data;
-    cout<<"Enter 4 bit data:";
-    cin>>data;
-    int hamming[8];
-    //convert character to integer
-    hamming[3]= data[0]-'0';
-    hamming[5]= data[1]-'0';
-    hamming[6]= data[2]-'0';
-    hamming[7]= data[3]-'0';
+import java.net.*;
+import java.io.*;
 
-    hamming[1]= hamming[3]^hamming[5]^hamming[7];
-    hamming[2]= hamming[3]^hamming[6]^hamming[7];
-    hamming[4]= hamming[5]^hamming[6]^hamming[7];
-    
-    cout<<"Hamming code:";
+public class HammingCode_Server {
 
-    for(int i=1;i<=7;i++){
-        cout<<hamming[i];
-    }
-    cout<<endl;
-    
-    int error;
-    cout<<"Enter error position(1-7):";
-    cin>>error;
+    public static void main(String[] args) throws Exception {
 
-    if(error != 0){
-        if(hamming[error]==0)
-            hamming[error]=1;
-        else
-            hamming[error]=0;
-    }
-    cout<<"Received code:";
-    for(int i=1; i<=7; i++){
-        cout<<hamming[i];
-    }
-    cout<<endl;
+        ServerSocket ss = new ServerSocket(3333);
 
-    int parity1= hamming[1]^hamming[3]^hamming[5]^hamming[7];
-    int parity2= hamming[2]^hamming[3]^hamming[6]^hamming[7];
-    int parity4= hamming[4]^hamming[5]^hamming[6]^hamming[7];
+        System.out.println("Server waiting for client...");
 
-    int errorPosition= parity4*4 + parity2*2 + parity1;
-    if(errorPosition==0){
-        cout<<"No error detected"<<endl;
-    }
-    else{
-        cout<<"Error detected at position:"<<errorPosition<<endl;
-        
-        if(hamming[errorPosition]==0)
-            hamming[errorPosition]=1;
-        else
-            hamming[errorPosition]=0;
+        Socket s = ss.accept();
 
-        cout<<"Corrected code is:";
-        for(int i=1; i<=7; i++){
-            cout<<hamming[i];
+        System.out.println("Client connected!");
+
+        DataInputStream dis =
+                new DataInputStream(s.getInputStream());
+
+        String code = dis.readUTF();
+
+        System.out.println("Received Hamming Code: " + code);
+
+        int hamming[] = new int[12];
+
+        for (int i = 1; i <= 11; i++) {
+            hamming[i] = code.charAt(i - 1) - '0';
         }
-        cout<<endl;
+
+        // Calculate syndrome
+        int p1 = hamming[1] ^ hamming[3] ^ hamming[5]
+               ^ hamming[7] ^ hamming[9] ^ hamming[11];
+
+        int p2 = hamming[2] ^ hamming[3] ^ hamming[6]
+               ^ hamming[7] ^ hamming[10] ^ hamming[11];
+
+        int p4 = hamming[4] ^ hamming[5] ^ hamming[6]
+               ^ hamming[7];
+
+        int p8 = hamming[8] ^ hamming[9] ^ hamming[10]
+               ^ hamming[11];
+
+        int errorPosition = p8 * 8 + p4 * 4 + p2 * 2 + p1;
+
+        if (errorPosition == 0) {
+            System.out.println("No error detected");
+        } else {
+            System.out.println("Error detected at position: "
+                               + errorPosition);
+
+            hamming[errorPosition] = 1 - hamming[errorPosition];
+        }
+
+        System.out.print("Corrected Code: ");
+
+        for (int i = 1; i <= 11; i++) {
+            System.out.print(hamming[i]);
+        }
+
+        System.out.println();
+
+        // Extract original data bits
+        int dataPositions[] = {3, 5, 6, 7, 9, 10, 11};
+
+        int ascii = 0;
+
+        for (int i = 0; i < 7; i++) {
+            ascii = (ascii << 1) | hamming[dataPositions[i]];
+        }
+
+        System.out.println("Corrected ASCII Character: "
+                           + (char) ascii);
+
+        DataOutputStream dos =
+                new DataOutputStream(s.getOutputStream());
+
+        dos.writeUTF("Data received and corrected successfully!");
+
+        s.close();
+        ss.close();
     }
-    return 0;
 }
 
+//client:
 
+import java.net.*;
+import java.io.*;
+import java.util.Scanner;
 
-/*
-CRC:
-#include <iostream>
-#include <string>
-using namespace std;
+public class HammingCode_Client {
 
-int main(){
-    string data, generator;
-    cout<<"Enter 7/8-bit ASCII data: ";
-    cin>>data;
+    public static void main(String[] args) throws Exception {
 
-    cout<<"Enter generator: ";
-    cin>>generator;
+        Scanner sc = new Scanner(System.in);
 
-    string temp = data;
-    for(int i=0; i<generator.length() - 1; i++){
-        temp += '0';
-    }
-    for(int i=0; i<=temp.length() - generator.length(); i++){
-        if (temp[i] == '1'){
-            for(int j=0; j<generator.length(); j++){
-                if(temp[i + j] == generator[j])
-                    temp[i + j] = '0';
-                else
-                    temp[i + j] = '1';
-            }
+        Socket s = new Socket("127.0.0.1", 3333);
+
+        System.out.println("Connected to server!");
+
+        System.out.print("Enter a character: ");
+        char ch = sc.next().charAt(0);
+
+        int ascii = (int) ch;
+
+        int hamming[] = new int[12];
+
+        // Place ASCII data bits
+        int dataPositions[] = {3, 5, 6, 7, 9, 10, 11};
+
+        for (int i = 0; i < 7; i++) {
+            hamming[dataPositions[i]] =
+                    (ascii >> (6 - i)) & 1;
         }
-    }
 
-    string crc = temp.substr(data.length(), generator.length() - 1);
-    cout<<"CRC: "<<crc<<endl;
+        // Calculate parity bits
+        hamming[1] = hamming[3] ^ hamming[5] ^ hamming[7]
+                   ^ hamming[9] ^ hamming[11];
 
-    string transmitted = data+crc;
-    cout<<"Transmitted code: "<<transmitted<<endl;
-    int error;
-    cout<<"Enter error position (1-" << transmitted.length()
-        <<", 0 for no error): ";
-    cin>>error;
-    string received = transmitted;
-    if (error != 0)
-    {
-        if (received[error - 1] == '0')
-            received[error - 1] = '1';
-        else
-            received[error - 1] = '0';
-    }
-    cout<<"Received code: "<<received<<endl;
-    temp = received;
-    for (int i = 0; i <= temp.length() - generator.length(); i++){
-        if (temp[i] == '1'){
-            for (int j = 0; j < generator.length(); j++){
-                if (temp[i + j] == generator[j])
-                    temp[i + j] = '0';
-                else
-                    temp[i + j] = '1';
-            }
+        hamming[2] = hamming[3] ^ hamming[6] ^ hamming[7]
+                   ^ hamming[10] ^ hamming[11];
+
+        hamming[4] = hamming[5] ^ hamming[6] ^ hamming[7];
+
+        hamming[8] = hamming[9] ^ hamming[10] ^ hamming[11];
+
+        System.out.print("Generated Hamming Code: ");
+
+        String code = "";
+
+        for (int i = 1; i <= 11; i++) {
+            System.out.print(hamming[i]);
+            code += hamming[i];
         }
-    }
-    bool errorDetected = false;
-    for(int i = temp.length() - (generator.length() - 1); i < temp.length(); i++){
-        if (temp[i] == '1'){
-            errorDetected = true;
-            break;
+
+        System.out.println();
+
+        // Simulate error
+        System.out.print("Enter error position (1-11, 0 for no error): ");
+        int error = sc.nextInt();
+
+        if (error >= 1 && error <= 11) {
+            hamming[error] = 1 - hamming[error];
         }
+
+        code = "";
+
+        for (int i = 1; i <= 11; i++) {
+            code += hamming[i];
+        }
+
+        System.out.println("Code being transmitted: " + code);
+
+        // Send data to server
+        DataOutputStream dos =
+                new DataOutputStream(s.getOutputStream());
+
+        dos.writeUTF(code);
+
+        // Receive server response
+        DataInputStream dis =
+                new DataInputStream(s.getInputStream());
+
+        System.out.println("Server: " + dis.readUTF());
+
+        s.close();
+        sc.close();
     }
-    if (errorDetected)
-        cout<<"Error detected."<<endl;
-    else
-        cout<<"No error detected."<<endl;
-    return 0;
 }
 
-*/

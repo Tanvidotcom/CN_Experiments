@@ -1,70 +1,161 @@
-#include <iostream>
-#include <string>
-using namespace std;
+//CRC Server:
 
-int main(){
-    string data, generator;
-    cout<<"Enter 7/8-bit ASCII data: ";
-    cin>>data;
+import java.net.*;
+import java.io.*;
 
-    cout<<"Enter generator: ";
-    cin>>generator;
+public class CRC_Server {
 
-    string temp = data;
-    for(int i=0; i<generator.length() - 1; i++){
-        temp += '0';
-    }
+    public static void main(String[] args) throws Exception {
 
-    for(int i=0; i<=temp.length() - generator.length(); i++){
-        if (temp[i] == '1'){
-            for(int j=0; j<generator.length(); j++){
-                if(temp[i + j] == generator[j])
-                    temp[i + j] = '0';
-                else
-                    temp[i + j] = '1';
+        ServerSocket ss = new ServerSocket(3333);
+        System.out.println("Server waiting for data...");
+
+        Socket s = ss.accept();
+        System.out.println("Client connected!");
+
+        DataInputStream dis =
+                new DataInputStream(s.getInputStream());
+
+        String data = dis.readUTF();
+        String generator = dis.readUTF();
+
+        System.out.println("Received code: " + data);
+        System.out.println("Generator: " + generator);
+
+        String temp = data;
+
+        for (int i = 0; i <= temp.length() - generator.length(); i++) {
+
+            if (temp.charAt(i) == '1') {
+
+                for (int j = 0; j < generator.length(); j++) {
+
+                    if (temp.charAt(i + j) == generator.charAt(j))
+                        temp = temp.substring(0, i + j) + "0"
+                                + temp.substring(i + j + 1);
+                    else
+                        temp = temp.substring(0, i + j) + "1"
+                                + temp.substring(i + j + 1);
+                }
             }
         }
-    }
 
-    string crc = temp.substr(data.length(), generator.length() - 1);
-    cout<<"CRC: "<<crc<<endl;
+        String remainder =
+                temp.substring(temp.length() - generator.length() + 1);
 
-    string transmitted = data+crc;
-    cout<<"Transmitted code: "<<transmitted<<endl;
-    int error;
-    cout<<"Enter error position (1-" << transmitted.length()
-        <<", 0 for no error): ";
-    cin>>error;
-    string received = transmitted;
-    if (error != 0)
-    {
-        if (received[error - 1] == '0')
-            received[error - 1] = '1';
+        System.out.println("CRC Remainder: " + remainder);
+
+        boolean error = false;
+
+        for (int i = 0; i < remainder.length(); i++) {
+            if (remainder.charAt(i) == '1') {
+                error = true;
+                break;
+            }
+        }
+
+        if (error)
+            System.out.println("Error detected in received data!");
         else
-            received[error - 1] = '0';
+            System.out.println("No error detected. Data received successfully!");
+
+        dis.close();
+        s.close();
+        ss.close();
     }
-    cout<<"Received code: "<<received<<endl;
-    temp = received;
-    for (int i = 0; i <= temp.length() - generator.length(); i++){
-        if (temp[i] == '1'){
-            for (int j = 0; j < generator.length(); j++){
-                if (temp[i + j] == generator[j])
-                    temp[i + j] = '0';
-                else
-                    temp[i + j] = '1';
+}
+
+
+//crc client
+
+import java.net.*;
+import java.io.*;
+import java.util.Scanner;
+
+public class CRC_Client {
+
+    public static void main(String[] args) throws Exception {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter 7/8-bit ASCII binary data: ");
+        String data = sc.next();
+
+        System.out.print("Enter generator: ");
+        String generator = sc.next();
+
+        String temp = data;
+
+        for (int i = 0; i < generator.length() - 1; i++) {
+            temp += "0";
+        }
+
+        for (int i = 0; i <= temp.length() - generator.length(); i++) {
+
+            if (temp.charAt(i) == '1') {
+
+                for (int j = 0; j < generator.length(); j++) {
+
+                    if (temp.charAt(i + j) == generator.charAt(j))
+                        temp = temp.substring(0, i + j) + "0"
+                                + temp.substring(i + j + 1);
+                    else
+                        temp = temp.substring(0, i + j) + "1"
+                                + temp.substring(i + j + 1);
+                }
             }
         }
-    }
-    bool errorDetected = false;
-    for(int i = temp.length() - (generator.length() - 1); i < temp.length(); i++){
-        if (temp[i] == '1'){
-            errorDetected = true;
-            break;
+
+        String crc =
+                temp.substring(data.length());
+
+        System.out.println("CRC: " + crc);
+
+        String transmitted = data + crc;
+
+        System.out.println("Transmitted Code: " + transmitted);
+
+        System.out.print("Enter error position (1-" +
+                transmitted.length() + ", 0 for no error): ");
+
+        int error = sc.nextInt();
+
+        String received = transmitted;
+
+        if (error >= 1 && error <= received.length()) {
+
+            int position = error - 1;
+
+            char bit = received.charAt(position);
+
+            if (bit == '0')
+                received = received.substring(0, position) + "1"
+                        + received.substring(position + 1);
+            else
+                received = received.substring(0, position) + "0"
+                        + received.substring(position + 1);
         }
+        else if (error != 0) {
+            System.out.println("Invalid error position!");
+            sc.close();
+            return;
+        }
+
+        System.out.println("Received Code: " + received);
+
+        Socket s = new Socket("127.0.0.1", 3333);
+
+        DataOutputStream dos =
+                new DataOutputStream(s.getOutputStream());
+
+        dos.writeUTF(received);
+        dos.writeUTF(generator);
+        dos.flush();
+
+        System.out.println("Data sent to server successfully!");
+
+        dos.close();
+        s.close();
+        sc.close();
     }
-    if (errorDetected)
-        cout<<"Error detected."<<endl;
-    else
-        cout<<"No error detected."<<endl;
-    return 0;
 }

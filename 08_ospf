@@ -1,0 +1,103 @@
+3 routers and 3 pc
+
+Connect:
+R1 (giga 0/0) to R2 (giga 0/0)
+R2 (giga 0/1) to R3 (0/0)
+R1 (giga 0/1) to PC1 (Fast0)
+R2 (giga0/2) to PC2 (Fast0)
+R3 (giga0/1) to PC3 (Fast0)
+
+SET IP ADDRESS OF PCs
+PC1-> 192.168.1.10, Subnet: 255.255.255.0, Default Gateway: 192.168.1.1
+PC2-> 192.168.2.10, Subnet: 255.255.255.0, Default gateway: 192.168.2.1
+PC3-> 192.168.3.10, Subnet: 255.255.255.0, Default gateway: 192.168.3.1
+
+R1 CLI:
+enable
+configure terminal
+hostname R1
+interface gigabitEthernet 0/0
+ip address 10.0.12.1 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+end
+
+
+R2 CLI:
+enable
+configure terminal
+hostname R2
+interface gigabitEthernet 0/0
+ip address 10.0.12.2 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 10.0.23.1 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/2
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+end
+
+
+R3 CLI:
+enable
+configure terminal
+hostname R3
+interface gigabitEthernet 0/0
+ip address 10.0.23.2 255.255.255.252
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+end
+
+Check: show ip interface brief
+PC1 CMD: ping 192.168.1.1, ping 192.168.3.10
+
+
+R1 CLI:
+enable
+configure terminal
+router ospf 1
+network 10.0.12.0 0.0.0.3 area 0
+network 192.168.1.0 0.0.0.255 area 0
+exit
+end
+
+R2 CLI:
+enable
+configure terminal
+router ospf 1
+network 10.0.12.0 0.0.0.3 area 0
+network 10.0.23.0 0.0.0.3 area 0
+network 192.168.2.0 0.0.0.255 area 0
+exit
+end
+
+
+R3 CLI:
+enable
+configure terminal
+router ospf 1
+network 10.0.23.0 0.0.0.3 area 0
+network 192.168.3.0 0.0.0.255 area 0
+exit
+end
+
+Check routing table:
+show ip route
+show ip route ospf
+(C = directly connected, L = the router's own IP, O = learned by OSPF.)
+
+TEST:
+PC1-> ping 192.168.2.10 , ping 192.168.3.10
+PC3-> ping 192.168.1.10, ping 192.168.2.10

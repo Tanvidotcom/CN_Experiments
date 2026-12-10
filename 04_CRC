@@ -159,3 +159,79 @@ public class CRC_Client {
         sc.close();
     }
 }
+
+/*
+
+#include<iostream>
+#include<string>
+using namespace std;
+int main(){
+    string data, generator;
+    cout<<"Enter data bits:";
+    cin>>data;
+    cout<<"Enter generator polynomial:";
+    cin>>generator;
+    int n = generator.length();
+    // Append zeros to data
+    string temp = data;
+    for(int i=1; i<n; i++){
+        temp += '0';
+    }
+    // CRC division at sender
+    string remainder = temp;
+    for(int i=0; i<data.length(); i++){
+        if(remainder[i]=='1'){
+            for(int j=0; j<n; j++){
+                if(remainder[i+j]==generator[j])
+                    remainder[i+j]='0';
+                else
+                    remainder[i+j]='1';
+            }
+        }
+    }
+    string crc = remainder.substr(data.length(), n-1);
+    string transmitted = data + crc;
+    cout<<"CRC bits: "<<crc<<endl;
+    cout<<"Transmitted code: "<<transmitted<<endl;
+    // Simulate transmission error
+    int error;
+    cout<<"Enter error position (1-"<<transmitted.length()<<", 0 for no error):";
+    cin>>error;
+    if(error>=1 && error<=transmitted.length()){
+        if(transmitted[error-1]=='0')
+            transmitted[error-1]='1';
+        else
+            transmitted[error-1]='0';
+    }
+    cout<<"Received code: "<<transmitted<<endl;
+    // CRC checking at receiver
+    remainder = transmitted;
+    for(int i=0; i<transmitted.length()-n+1; i++){
+        if(remainder[i]=='1'){
+            for(int j=0; j<n; j++){
+                if(remainder[i+j]==generator[j])
+                    remainder[i+j]='0';
+                else
+                    remainder[i+j]='1';
+            }
+        }
+    }
+    string check = remainder.substr(transmitted.length()-n+1, n-1);
+    cout<<"Receiver remainder: "<<check<<endl;
+    bool errorDetected = false;
+    for(int i=0; i<check.length(); i++){
+        if(check[i]=='1'){
+            errorDetected = true;
+            break;
+        }
+    }
+    if(errorDetected){
+        cout<<"Error detected during transmission!"<<endl;
+        cout<<"Please retransmit the data."<<endl;
+    }
+    else{
+        cout<<"No error detected. Data received successfully."<<endl;
+    }
+    return 0;
+}
+*/

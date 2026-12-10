@@ -3,44 +3,28 @@
 import java.net.*;
 import java.io.*;
 public class Analyze_Exp17_Server {
-
     public static void main(String[] args) throws Exception {
-        // Start both servers first
         ServerSocket ss = new ServerSocket(5000);
         DatagramSocket ds = new DatagramSocket(6000);
-
         System.out.println("TCP Server waiting...");
         System.out.println("UDP Server waiting...");
-
-        // Receive TCP message
         Socket s = ss.accept();
-
         BufferedReader br = new BufferedReader(
                 new InputStreamReader(s.getInputStream())
         );
-
         String tcpMessage = br.readLine();
-
         System.out.println("TCP Message: " + tcpMessage);
-
         s.close();
         ss.close();
-
-        // Receive UDP message
         byte[] buffer = new byte[1024];
-
         DatagramPacket dp = new DatagramPacket(
                 buffer, buffer.length
         );
-
         ds.receive(dp);
-
         String udpMessage = new String(
                 dp.getData(), 0, dp.getLength()
         );
-
         System.out.println("UDP Message: " + udpMessage);
-
         ds.close();
     }
 }
@@ -54,42 +38,24 @@ import java.net.*;
 import java.io.*;
 
 public class Analyze_Exp17_Client {
-
     public static void main(String[] args) throws Exception {
-
-        // Enter server computer's IP address
         String serverIP = "192.168.0.102";
-
-        // TCP Client
         Socket s = new Socket(serverIP, 5000);
-
         PrintWriter pw = new PrintWriter(
                 s.getOutputStream(), true
         );
-
         pw.println("Hello using TCP");
-
         System.out.println("TCP message sent");
-
         s.close();
-
-        // UDP Client
         DatagramSocket ds = new DatagramSocket();
-
         String message = "Hello using UDP";
-
         byte[] data = message.getBytes();
-
         InetAddress ip = InetAddress.getByName(serverIP);
-
         DatagramPacket dp = new DatagramPacket(
                 data, data.length, ip, 6000
         );
-
         ds.send(dp);
-
         System.out.println("UDP message sent");
-
         ds.close();
     }
 }

@@ -168,3 +168,72 @@ public class HammingCode_Client {
     }
 }
 
+/*
+#include<iostream>
+#include<string>
+using namespace std;
+
+int main(){
+    string data;
+    cout<<"Enter 4 bit data:";
+    cin>>data;
+    int hamming[8];
+    //convert character to integer
+    hamming[3]= data[0]-'0';
+    hamming[5]= data[1]-'0';
+    hamming[6]= data[2]-'0';
+    hamming[7]= data[3]-'0';
+
+    hamming[1]= hamming[3]^hamming[5]^hamming[7];
+    hamming[2]= hamming[3]^hamming[6]^hamming[7];
+    hamming[4]= hamming[5]^hamming[6]^hamming[7];
+    
+    cout<<"Hamming code:";
+
+    for(int i=1;i<=7;i++){
+        cout<<hamming[i];
+    }
+    cout<<endl;
+    
+    int error;
+    cout<<"Enter error position(1-7):";
+    cin>>error;
+
+    if(error != 0){
+        if(hamming[error]==0)
+            hamming[error]=1;
+        else
+            hamming[error]=0;
+    }
+    cout<<"Received code:";
+    for(int i=1; i<=7; i++){
+        cout<<hamming[i];
+    }
+    cout<<endl;
+
+    int parity1= hamming[1]^hamming[3]^hamming[5]^hamming[7];
+    int parity2= hamming[2]^hamming[3]^hamming[6]^hamming[7];
+    int parity4= hamming[4]^hamming[5]^hamming[6]^hamming[7];
+
+    int errorPosition= parity4*4 + parity2*2 + parity1;
+    if(errorPosition==0){
+        cout<<"No error detected"<<endl;
+    }
+    else{
+        cout<<"Error detected at position:"<<errorPosition<<endl;
+        
+        if(hamming[errorPosition]==0)
+            hamming[errorPosition]=1;
+        else
+            hamming[errorPosition]=0;
+
+        cout<<"Corrected code is:";
+        for(int i=1; i<=7; i++){
+            cout<<hamming[i];
+        }
+        cout<<endl;
+    }
+    return 0;
+}
+
+*/
